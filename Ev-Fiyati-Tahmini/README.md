@@ -1,41 +1,107 @@
-# 18. Ev Fiyatı Tahmini
+# Ev Fiyatı Tahmini
 
+**Veri Bilimi ve Uygulamalı Makine Öğrenmesi**: Proje 18
 **Öğrenci:** Muhammet Hasan Ali Çolak — 363425016
 
-**Hedef:** Konutun yapısal özellikleri, oda sayısı, kat durumu ve konum verilerinden satış fiyatını tahmin etmek.
+> Bu klasör, projenin asıl reposunun kopyasıdır: https://github.com/muhammedhasancolak-stack/Ev-Fiyati-Tahmini (otomatik testler ve canlı site güncellemeleri orada çalışır).
 
-## Veri Seti: Ames Housing
+Konutun yapısal özellikleri, oda sayısı, kat durumu ve konum verilerinden satış fiyatını tahmin eden makine öğrenmesi projesi ve API.
 
-- **Dosya:** [`data/ames_housing.csv`](data/ames_housing.csv)
-- **Boyut:** 2930 satır (ev) × 82 sütun
-- **Hedef değişken:** `SalePrice` (satış fiyatı, USD)
-- **Kaynak:** Dean De Cock (2011), *Ames, Iowa: Alternative to the Boston Housing Data as an End of Semester Regression Project*, Journal of Statistics Education 19(3). Ames (Iowa, ABD) şehrinde 2006–2010 yılları arasındaki konut satışları.
+🌐 **Canlı site:** https://ev-fiyati-tahmini.onrender.com · **API dökümantasyonu:** https://ev-fiyati-tahmini.onrender.com/docs
 
-## Proje Planıyla Eşleşen Sütunlar
+**Sonuç:** Doğrusal Regresyon modeli test kümesinde **R² = 0.928**, **RMSE ≈ 21,070 USD** elde etti. Detaylar için [`reports/RAPOR.md`](reports/RAPOR.md) dosyasına bakın.
 
-| Proje gereksinimi | İlgili sütunlar |
-|---|---|
-| Yapısal özellikler | `Gr Liv Area`, `Total Bsmt SF`, `Lot Area`, `Year Built`, `Overall Qual`, `Bldg Type`, `Garage Area` |
-| Oda sayısı | `TotRms AbvGrd`, `Bedroom AbvGr`, `Full Bath`, `Half Bath`, `Kitchen AbvGr` |
-| Kat durumu | `House Style` (1 katlı, 2 katlı, 1.5 katlı…), `1st Flr SF`, `2nd Flr SF` |
-| Konum | `Neighborhood` (28 mahalle), `MS Zoning`, `Condition 1/2` |
+## Sunum ve Demo Videosu
 
-## Proje Adımlarına Uygunluk
+- [Sunum (PowerPoint)](sunum/Ev_Fiyati_Tahmini_Sunum.pptx): 7 slayt, konuşma notlarıyla
+- [Sunum (PDF)](sunum/Ev_Fiyati_Tahmini_Sunum.pdf): tarayıcıda doğrudan görüntülenebilir
+- [Demo videosu](sunum/demo_video.mp4): sunum ve canlı sitede tahmin (54 sn)
 
-1. **Veri Hazırlama:** Gerçek eksik değerler içerir (`Lot Frontage` 490, `Garage *` ~159, `Mas Vnr Area` vb.); çok sayıda kategorik değişken (kodlama için); `Gr Liv Area` > 4000 olup düşük fiyatlı bilinen aykırı/hatalı kayıtlar bulunur.
-2. **EDA:** `SalePrice` sağa çarpık dağılımlı (histogram, log dönüşümü); `Overall Qual` ve `Gr Liv Area` ile güçlü korelasyon (scatter).
-3. **Modelleme:** Doğrusal, Polinomsal ve KNN regresyonu için uygun sayısal özellikler.
-4. **Değerlendirme:** R², RMSE ve Cross-Validation için yeterli örnek sayısı.
+## Klasör Yapısı
 
-## Hızlı Başlangıç
-
-```python
-import pandas as pd
-
-df = pd.read_csv("data/ames_housing.csv")
-print(df.shape)                 # (2930, 82)
-print(df["SalePrice"].describe())
-print(df.isna().sum().sort_values(ascending=False).head(10))
+```
+Ev-Fiyati-Tahmini/
+├── data/
+│   ├── raw/ames_housing.csv        # Ham veri seti (2930 ev, 82 sütun)
+│   └── processed/ev_temiz.csv      # Temizlenmiş veri (Adım 1 çıktısı)
+├── src/
+│   ├── ayarlar.py                  # Yollar, sütun eşlemesi, özellik listeleri
+│   ├── ozellikler.py               # Özellik türetme (eğitim + API ortak)
+│   ├── veri_hazirlama.py           # Adım 1
+│   ├── eda.py                      # Adım 2
+│   ├── modeller.py                 # Model pipeline'ları
+│   ├── modelleme.py                # Adım 3
+│   ├── degerlendirme.py            # Adım 4
+│   └── api.py                      # Adım 5 (FastAPI)
+├── models/en_iyi_model.joblib      # Kaydedilen en iyi model
+├── reports/                        # Rapor, adım özetleri ve grafikler
+├── web/                            # Web arayüzü (HTML, CSS, JS)
+├── tests/test_api.py               # API ve web testleri
+├── Dockerfile, render.yaml         # Yayınlama (deploy) dosyaları
+├── sunum/                          # Sunum (PPTX, PDF) ve demo videosu
+├── PLAN.md                         # Proje planı
+├── DEPLOY_PLAN.md                  # Web yayınlama planı
+└── requirements.txt
 ```
 
-> Not: Bazı kategorik sütunlarda `NA` "yok" anlamına gelir (ör. `Pool QC` = havuz yok, `Alley` = ara sokak yok). Bunlar gerçek eksik veri değildir; veri hazırlama aşamasında `"None"` gibi bir kategoriyle doldurulmalıdır.
+## Kurulum ve Çalıştırma
+
+```bash
+pip install -r requirements.txt
+```
+
+Adımlar sırayla çalıştırılır:
+
+```bash
+python src/veri_hazirlama.py   # 1. Veri hazırlama
+python src/eda.py              # 2. İstatistik ve EDA
+python src/modelleme.py        # 3. Modelleme
+python src/degerlendirme.py    # 4. Değerlendirme ve iyileştirme
+```
+
+API'yi başlatmak için:
+
+```bash
+uvicorn src.api:app --reload
+```
+
+Tarayıcıda `http://127.0.0.1:8000/docs` adresini açın. `POST /tahmin` uç noktasını "Try it out" ile deneyebilirsiniz.
+
+API testleri:
+
+```bash
+pytest -q
+```
+
+## Web Sitesi Olarak Yayınlama
+
+Proje tek bir Docker servisi olarak yayınlanır. Aynı adres hem web arayüzünü (`/`) hem de API'yi (`/tahmin`, `/docs`) sunar. Ayrıntılı plan için [`DEPLOY_PLAN.md`](DEPLOY_PLAN.md) dosyasına bakın.
+
+**Render.com ile (ücretsiz):**
+1. [render.com](https://render.com) adresinde GitHub hesabınla giriş yap.
+2. **New → Blueprint** seç ve bu repoyu bağla. Render, `render.yaml` dosyasını otomatik okur.
+3. **Apply**'a bas. Birkaç dakika içinde site `https://ev-fiyati-tahmini.onrender.com` benzeri bir adreste yayına girer.
+
+Bundan sonra `main` dalına yapılan her `push`, siteyi otomatik olarak günceller.
+
+Yerelde Docker ile denemek için:
+
+```bash
+docker build -t ev-fiyati .
+```
+```bash
+docker run -p 8000:8000 ev-fiyati
+```
+
+Ardından tarayıcıda `http://127.0.0.1:8000` adresini açın.
+
+## Veri Seti
+
+**Ames Housing:** Dean De Cock (2011), *Ames, Iowa: Alternative to the Boston Housing Data as an End of Semester Regression Project*, Journal of Statistics Education 19(3). Hedef değişken `SalePrice` (USD).
+
+| Proje gereksinimi | Kullanılan sütunlar |
+|---|---|
+| Yapısal özellikler | yaşam alanı, bodrum alanı, arsa alanı, garaj, genel kalite/durum, yapım yılı, mutfak kalitesi |
+| Oda sayısı | toplam oda, yatak odası, tam/yarım banyo |
+| Kat durumu | ev stili (1Story, 2Story, 1.5Fin…), 1. ve 2. kat alanları |
+| Konum | mahalle (28), imar bölgesi |

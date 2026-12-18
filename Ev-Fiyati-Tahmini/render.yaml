@@ -1,0 +1,12 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# Render panelinde: New -> Blueprint -> bu repoyu seç -> Apply
+services:
+  - type: web
+    name: ev-fiyati-tahmini
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /saglik
+    autoDeploy: true

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ev Fiyatı Tahmini</title>
+  <meta name="description" content="Konutun yapısal özellikleri, oda sayısı, kat durumu ve konumundan satış fiyatı tahmini.">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="ust">
+    <div class="kap">
+      <p class="etiket">Veri Bilimi ve Uygulamalı Makine Öğrenmesi · Proje 18</p>
+      <h1>Ev Fiyatı Tahmini</h1>
+      <p class="alt-baslik">Evin alanını, oda sayısını, kat durumunu ve konumunu girin; makine öğrenmesi modeli tahmini satış fiyatını hesaplasın.</p>
+      <nav><a href="#tahmin">Tahmin</a><a href="#proje">Proje Hakkında</a><a href="/docs">API</a></nav>
+    </div>
+  </header>
+
+  <main class="kap">
+    <section id="tahmin" class="tahmin-alani">
+      <form id="form" novalidate>
+        <fieldset>
+          <legend><span>1</span> Yapısal Özellikler</legend>
+          <div class="izgara">
+            <label>Bodrum alanı (m²)<input name="bodrum_alani" type="number" min="0" max="400" step="1" value="92" required></label>
+            <label>Arsa alanı (m²)<input name="arsa_alani" type="number" min="100" max="20000" step="1" value="880" required></label>
+            <label>Cephe genişliği (m)<input name="cephe_genisligi" type="number" min="5" max="100" step="0.5" value="21" required></label>
+            <label>Yapım yılı<input name="yapim_yili" type="number" min="1870" max="2010" step="1" value="1975" required></label>
+            <label>Yenileme yılı<input name="yenileme_yili" type="number" min="1870" max="2010" step="1" value="1995" required></label>
+            <label>Garaj (araç)<input name="garaj_kapasitesi" type="number" min="0" max="5" step="1" value="2" required></label>
+            <label>Şömine sayısı<input name="somine_sayisi" type="number" min="0" max="4" step="1" value="1" required></label>
+            <label>Mutfak kalitesi
+              <select name="mutfak_kalitesi">
+                <option value="Po">Kötü</option><option value="Fa">Ortanın altı</option>
+                <option value="TA" selected>Ortalama</option><option value="Gd">İyi</option><option value="Ex">Mükemmel</option>
+              </select>
+            </label>
+            <label class="genis">Genel kalite: <output id="kalite_deger">6</output> / 10
+              <input name="genel_kalite" type="range" min="1" max="10" value="6">
+            </label>
+            <label class="genis">Genel durum: <output id="durum_deger">5</output> / 10
+              <input name="genel_durum" type="range" min="1" max="10" value="5">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span>2</span> Oda Sayısı</legend>
+          <div class="izgara">
+            <label>Toplam oda <small>(banyo hariç)</small><input name="toplam_oda" type="number" min="2" max="14" step="1" value="6" required></label>
+            <label>Yatak odası<input name="yatak_odasi" type="number" min="0" max="8" step="1" value="3" required></label>
+            <label>Tam banyo<input name="tam_banyo" type="number" min="0" max="4" step="1" value="2" required></label>
+            <label>Yarım banyo <small>(WC)</small><input name="yarim_banyo" type="number" min="0" max="2" step="1" value="0" required></label>
+            <label>Bodrumda tam banyo<input name="bodrum_tam_banyo" type="number" min="0" max="3" step="1" value="0" required></label>
+            <label>Bodrumda yarım banyo<input name="bodrum_yarim_banyo" type="number" min="0" max="2" step="1" value="0" required></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span>3</span> Kat Durumu</legend>
+          <div class="izgara">
+            <label class="genis">Ev stili<select name="ev_stili" id="ev_stili"></select></label>
+            <label>1. kat alanı (m²)<input name="birinci_kat_alani" type="number" min="30" max="350" step="1" value="100" required></label>
+            <label>2. kat alanı (m²)<input name="ikinci_kat_alani" type="number" min="0" max="175" step="1" value="0" required></label>
+            <p class="bilgi genis">Yaşam alanı = 1. kat + 2. kat = <strong id="yasam_alani_goster">100 m²</strong></p>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend><span>4</span> Konum</legend>
+          <div class="izgara">
+            <label class="genis">Mahalle<select name="mahalle" id="mahalle"></select></label>
+            <label>İmar bölgesi<select name="imar_bolgesi" id="imar_bolgesi"></select></label>
+            <label>Bina tipi<select name="bina_tipi" id="bina_tipi"></select></label>
+          </div>
+        </fieldset>
+
+        <button type="submit" id="gonder">Fiyatı Tahmin Et</button>
+      </form>
+
+      <aside class="sonuc" aria-live="polite">
+        <div id="sonuc-kart" class="kart bos">
+          <p class="kart-etiket">Tahmini satış fiyatı</p>
+          <p id="fiyat" class="fiyat">—</p>
+          <p id="aralik" class="aralik">Formu doldurup "Fiyatı Tahmin Et"e basın.</p>
+          <dl class="ozet" id="ozet"></dl>
+          <p id="model-adi" class="kucuk"></p>
+        </div>
+        <p class="uyari">Model, ABD'nin Ames (Iowa) şehrinde <strong>2006–2010</strong> yıllarında gerçekleşen satışlarla eğitildi. Fiyatlar o döneme ait ve <strong>USD</strong> cinsindendir.</p>
+      </aside>
+    </section>
+
+    <section id="proje" class="proje">
+      <h2>Proje Hakkında</h2>
+      <div class="adimlar">
+        <article><h3>1 · Veri Hazırlama</h3><p>Ames Housing veri seti (2930 ev, 82 sütun). Eksik cephe genişlikleri mahalle medyanıyla dolduruldu, hatalı ve aşırı lüks 7 ilan ayıklandı, kategorik değişkenler kodlandı.</p></article>
+        <article><h3>2 · İstatistik ve EDA</h3><p>Fiyat sağa çarpık (çarpıklık 1.60), bu yüzden log dönüşümü uygulandı. Fiyatı en çok toplam alan (r = 0.83), genel kalite (0.81) ve mahalle belirliyor.</p></article>
+        <article><h3>3 · Modelleme</h3><p>Doğrusal Regresyon, Polinomsal Regresyon ve KNN Regresyon modelleri eğitildi (%80 eğitim, %20 test).</p></article>
+        <article><h3>4 · Değerlendirme</h3><p>Modeller R² ve RMSE ile karşılaştırıldı; 5-katlı Cross-Validation ve GridSearch ile ayarlandı. En iyi model CV hatasına göre seçildi.</p></article>
+      </div>
+
+      <h3 class="ara-baslik">Model Karşılaştırması (test kümesi)</h3>
+      <div class="tablo-kap">
+        <table id="karsilastirma">
+          <thead><tr><th>Model</th><th>Test R²</th><th>Test RMSE</th><th>CV RMSE</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <h3 class="ara-baslik">Grafikler</h3>
+      <div class="galeri">
+        <figure><img loading="lazy" src="/grafikler/01_fiyat_histogram.png" alt="Fiyat dağılımı histogramı"><figcaption>Fiyat dağılımı: ham ve log dönüşümlü</figcaption></figure>
+        <figure><img loading="lazy" src="/grafikler/02_korelasyon_bar.png" alt="Fiyatla korelasyon"><figcaption>Özelliklerin fiyatla korelasyonu</figcaption></figure>
+        <figure><img loading="lazy" src="/grafikler/07_mahalle_kutu.png" alt="Mahalleye göre fiyat"><figcaption>Mahalleye göre fiyat</figcaption></figure>
+        <figure><img loading="lazy" src="/grafikler/06_kat_durumu_kutu.png" alt="Kat durumuna göre fiyat"><figcaption>Kat durumuna (ev stili) göre fiyat</figcaption></figure>
+        <figure><img loading="lazy" src="/grafikler/08_model_karsilastirma.png" alt="Model karşılaştırma"><figcaption>Varsayılan ve iyileştirilmiş modeller</figcaption></figure>
+        <figure><img loading="lazy" src="/grafikler/09_gercek_vs_tahmin.png" alt="Gerçek ve tahmin"><figcaption>Gerçek fiyat ve tahmin; artıklar</figcaption></figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="kap alt">
+    <p>Muhammet Hasan Ali Çolak · 363425016 · Veri: De Cock (2011), Ames Housing</p>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

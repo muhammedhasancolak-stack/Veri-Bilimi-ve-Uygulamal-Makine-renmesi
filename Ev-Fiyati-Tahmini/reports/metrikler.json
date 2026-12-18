@@ -1,0 +1,7 @@
+{
+  "en_iyi_model": "Doğrusal Regresyon",
+  "Test R2": 0.9276722791331597,
+  "Test RMSE": 21070.221589134835,
+  "Test MAE": 13507.818331365275,
+  "CV RMSE": 21460.610602094348
+}

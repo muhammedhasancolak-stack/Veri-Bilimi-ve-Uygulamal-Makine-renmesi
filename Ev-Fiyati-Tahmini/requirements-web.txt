@@ -1,0 +1,10 @@
+# Web sunucusu için gerekli paketler (sabit sürümler).
+# scikit-learn sürümü, models/en_iyi_model.joblib dosyasının kaydedildiği sürümle
+# AYNI olmalıdır; aksi halde model yüklenemeyebilir.
+scikit-learn==1.10.0
+numpy==2.5.3
+pandas==3.0.5
+joblib==1.6.0
+fastapi==0.168.1
+uvicorn==0.54.0
+pydantic==2.13.5
