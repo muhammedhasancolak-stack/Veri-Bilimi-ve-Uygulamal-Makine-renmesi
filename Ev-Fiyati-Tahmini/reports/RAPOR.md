@@ -38,8 +38,8 @@ Konutun yapısal özellikleri, oda sayısı, kat durumu ve konumundan satış fi
   - Ortalama > medyan; dağılım **sağa çarpık** (çarpıklık 1.60).
   - log dönüşümünden sonra çarpıklık 0.12'ye iniyor. Bu nedenle modeller `log(1+fiyat)` üzerinde eğitildi.
 - **Fiyatla en güçlü ilişkiler:**
-  - toplam alan r = 0.83, genel kalite r = 0.81, yaşam alanı r = 0.72
-  - bina yaşı r = −0.57 (eski ev daha ucuz)
+  - toplam alan r = 0.82, genel kalite r = 0.80, yaşam alanı r = 0.72
+  - bina yaşı r = −0.56 (eski ev daha ucuz)
   - Yatak odası sayısı tek başına zayıf (r = 0.14). Oda sayısının etkisi büyük ölçüde alan üzerinden geliyor.
 - **Konum çok belirleyici:**
   - En pahalı mahalleler (medyan): StoneBr 319k, NridgHt 318k, NoRidge 302k
@@ -67,13 +67,14 @@ Polinomsal modelde eğitim skoru yüksek, test skoru düşük. Bu, **overfitting
 ## 5. Değerlendirme ve İyileştirme ([detay](degerlendirme.md))
 
 **Cross-Validation ile overfitting kontrolü:**
-- Düzenlileştirmesiz polinom modeli 5 katın bazılarında uç değerlere aşırı tepki verdi (CV R² negatif). Bu ciddi bir aşırı uyum sorunu.
+- Düzenlileştirmesiz polinom modeli 5 katın birinde çöktü (ortalama CV R² negatif). Çöküş neredeyse tamamen tek bir evden geliyor: gerçek fiyatı 200,500 USD olan sıra dışı bir eve yaklaşık 66 milyon USD tahmin etti. O ev çıkarılınca aynı katın R² değeri 0.886.
 - Doğrusal modelde eğitim ve CV R² arasındaki fark yalnızca 0.007; model kararlı.
 
 **GridSearchCV ile hiperparametre optimizasyonu:**
 - **Polinomsal + Ridge:** derece ∈ {2,3}, α ∈ {1…3000}. En iyi: derece 2, α=30.
-  - Ridge düzenlileştirmesi polinomun patlamasını engelledi.
+  - Çöküşü asıl önleyen Ridge oldu. Ortalama CV RMSE (USD): log dönüşümü ve Ridge yokken 1,261,547; yalnızca log ile 633,461; yalnızca Ridge ile 23,098; ikisiyle birlikte 21,794.
   - Derece 3 her α değerinde daha kötü sonuç verdi.
+- **Doğrusal:** düz doğrusal regresyonun hiperparametresi yok. Ridge'li hali de denendi (en iyi α = 0.1); CV RMSE yalnızca 5 USD değişti (21,456), bu yüzden düz model korundu ([notebook](../notebooks/Ev_Fiyati_Tahmini.ipynb), bölüm 4.3).
 - **KNN:** k ∈ [2,30], ağırlık, mesafe metriği. En iyi: k=10, mesafe ağırlıklı, Manhattan (p=1).
 
 | Model | Test R² (önce → sonra) | Test RMSE (önce → sonra) | CV RMSE |
@@ -124,3 +125,4 @@ Yanıt:
 **Sınırlılıklar:**
 - Veri 2006–2010 yıllarına ve tek bir ABD şehrine ait. Model başka şehirlere ve güncel fiyatlara doğrudan genellenemez.
 - Çok pahalı evlerde (> 400k USD) hata artıyor; bu aralıkta örnek sayısı az.
+- Cephe genişliğinin mahalle medyanı, veri bölünmeden önce hesaplandı. Yalnızca eğitim verisiyle hesaplanınca test RMSE 21,070 yerine 21,068 USD çıkıyor; sonuca etkisi yok. Ölçekleme ve kodlama yalnızca eğitim setinden öğreniliyor.

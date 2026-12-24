@@ -11,6 +11,10 @@ Konutun yapısal özellikleri, oda sayısı, kat durumu ve konum verilerinden sa
 
 **Sonuç:** Doğrusal Regresyon modeli test kümesinde **R² = 0.928**, **RMSE ≈ 21,070 USD** elde etti. Detaylar için [`reports/RAPOR.md`](reports/RAPOR.md) dosyasına bakın.
 
+## Açıklamalı Notebook
+
+[`notebooks/Ev_Fiyati_Tahmini.ipynb`](notebooks/Ev_Fiyati_Tahmini.ipynb): 5 adımın tamamı; her blokta ne istendiği, ne yapıldığı, nedeni ve çıktının yorumu.
+
 ## Sunum ve Demo Videosu
 
 - [Sunum (PowerPoint)](sunum/Ev_Fiyati_Tahmini_Sunum.pptx): 7 slayt, konuşma notlarıyla
@@ -33,6 +37,7 @@ Ev-Fiyati-Tahmini/
 │   ├── modelleme.py                # Adım 3
 │   ├── degerlendirme.py            # Adım 4
 │   └── api.py                      # Adım 5 (FastAPI)
+├── notebooks/                      # Açıklamalı Jupyter Notebook
 ├── models/en_iyi_model.joblib      # Kaydedilen en iyi model
 ├── reports/                        # Rapor, adım özetleri ve grafikler
 ├── web/                            # Web arayüzü (HTML, CSS, JS)

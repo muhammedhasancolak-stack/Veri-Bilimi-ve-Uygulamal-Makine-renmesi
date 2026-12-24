@@ -55,7 +55,7 @@ Her adım, dökümandaki bir maddeye karşılık gelen ayrı bir Python betiği 
 - Metrikler: **R²** ve **RMSE** (USD), test kümesi üzerinde. Ek olarak MAE.
 - **5-katlı Cross-Validation** ile kararlılık ve overfitting kontrolü (eğitim ve CV skoru karşılaştırılır).
 - **GridSearchCV** ile hiperparametre optimizasyonu:
-  - Polinom: derece ∈ {1, 2, 3}, Ridge düzenlileştirme α.
+  - Polinom: derece ∈ {2, 3}, Ridge düzenlileştirme α.
   - KNN: k, ağırlık (`uniform`/`distance`), mesafe metriği (p=1/2).
 - En iyi model `models/en_iyi_model.joblib` olarak kaydedilir.
 - Grafikler: gerçek ve tahmin karşılaştırması, artıklar (residuals), model karşılaştırma.

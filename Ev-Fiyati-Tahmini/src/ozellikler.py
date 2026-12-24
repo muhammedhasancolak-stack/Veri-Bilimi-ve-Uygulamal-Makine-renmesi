@@ -20,7 +20,7 @@ def ozellik_turet(df: pd.DataFrame) -> pd.DataFrame:
     )
     df["ikinci_kat_var"] = (df["ikinci_kat_alani"] > 0).astype(int)
     # Çok çarpık arsa değişkenleri (çarpıklık ~14 ve ~1.2) log ile dengelenir;
-    # aksi halde polinom terimleri uç değerlerde patlar.
+    # polinomsal modelin CV hatasını Ridge ile birlikte biraz daha düşürür.
     df["log_arsa_alani"] = np.log1p(df["arsa_alani"])
     df["log_cephe_genisligi"] = np.log1p(df["cephe_genisligi"])
     df["bina_yasi"] = (df["satis_yili"] - df["yapim_yili"]).clip(lower=0)
